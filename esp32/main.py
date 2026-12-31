@@ -32,15 +32,17 @@ soil_sensor = SoilMoistureSensor(pin_number=SOIL_MOISTURE_PIN)
 buzzer = StateChangeBuzzer(pin_number=BUZZER_PIN)
 
 pump_relay = None
-# None forces an explicit ON/OFF command after the first valid soil reading.
-pump_is_on = None
+pump_is_on = False
 if PUMP_ENABLED:
     try:
         pump_relay = Relay(
             pin_number=PUMP_RELAY_PIN,
             active_low=PUMP_RELAY_ACTIVE_LOW,
         )
-        print("Pump relay ready")
+        # Relay.__init__ commands OFF; read back the GPIO output so software
+        # starts from the relay driver's actual commanded state.
+        pump_is_on = pump_relay.is_on()
+        print("Pump relay initialized:", "ON" if pump_is_on else "OFF")
     except Exception as error:
         print("Pump relay error:", error)
 else:

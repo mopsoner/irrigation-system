@@ -69,6 +69,10 @@ class SoilMoistureSensorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             soil_module.moisture_percent(1000, 1000, 1000)
 
+    def test_user_calibration_maps_very_wet_reading_to_full_scale(self):
+        self.assertEqual(soil_module.moisture_percent(900, 3000, 900), 100)
+        self.assertEqual(soil_module.moisture_percent(3000, 3000, 900), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,6 +5,8 @@ from sensors.dht_sensor import DHTSensor
 from sensors.soil_moisture import SoilMoistureSensor, moisture_percent
 from indicators.lcd1602 import LCD1602
 from indicators.buzzer import StateChangeBuzzer
+from connectivity.wifi import WiFi
+from wifi_config import WIFI_CONNECTION_TIMEOUT_MS, WIFI_PASSWORD, WIFI_SSID
 
 
 TEMP_THRESHOLD = 30
@@ -20,6 +22,7 @@ SOIL_MOISTURE_PIN = 34
 SOIL_DRY_RAW = 3000
 SOIL_WET_RAW = 900
 SAMPLE_INTERVAL_SECONDS = 30 * 60
+WIFI_ENABLED = False
 
 
 sensor = DHTSensor(pin_number=27)
@@ -27,11 +30,47 @@ soil_sensor = SoilMoistureSensor(pin_number=SOIL_MOISTURE_PIN)
 buzzer = StateChangeBuzzer(pin_number=BUZZER_PIN)
 
 
-try:
-    network.WLAN(network.STA_IF).active(False)
-    print("Wi-Fi disabled")
-except Exception as error:
-    print("Wi-Fi disable error:", error)
+def initialize_wifi():
+    wifi = WiFi()
+
+    try:
+        networks = wifi.scan()
+        print("Wi-Fi networks found:", len(networks))
+        for access_point in networks:
+            name = access_point["ssid"] or "<hidden>"
+            print(
+                " - {} | channel {} | {} dBm | security {}".format(
+                    name,
+                    access_point["channel"],
+                    access_point["rssi"],
+                    access_point["security"],
+                )
+            )
+
+        if WIFI_SSID:
+            ip_config = wifi.connect(
+                WIFI_SSID,
+                WIFI_PASSWORD,
+                timeout_ms=WIFI_CONNECTION_TIMEOUT_MS,
+            )
+            print("Wi-Fi connected to '{}' | IP: {}".format(WIFI_SSID, ip_config[0]))
+        else:
+            print("Wi-Fi scan only: configure WIFI_SSID in wifi_config.py to connect")
+    except Exception as error:
+        # La surveillance des capteurs doit rester disponible hors connexion.
+        print("Wi-Fi error:", error)
+
+    return wifi
+
+
+if WIFI_ENABLED:
+    wifi = initialize_wifi()
+else:
+    try:
+        network.WLAN(network.STA_IF).active(False)
+        print("Wi-Fi disabled; set WIFI_ENABLED=True to enable it")
+    except Exception as error:
+        print("Wi-Fi disable error:", error)
 
 lcd = None
 

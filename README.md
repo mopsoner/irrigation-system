@@ -49,9 +49,9 @@ anciens fichiers déjà incorrects doivent être supprimés du dossier `/photos`
 
 ## Wi-Fi
 
-Le Wi-Fi est désactivé dans `main.py` afin de réduire la consommation et de
-laisser ADC2 disponible si nécessaire. Pour le réactiver, il faudra rétablir
-l'initialisation réseau et configurer `esp32/wifi_config.py`.
+Le Wi-Fi ne démarre pas par défaut. Pour réactiver le scan et la connexion,
+mettre `WIFI_ENABLED = True` dans `esp32/main.py` et configurer
+`esp32/wifi_config.py`.
 
 ## Capteur d'humidité du sol HW-390
 

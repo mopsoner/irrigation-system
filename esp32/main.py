@@ -1,5 +1,3 @@
-from time import sleep
-
 import network
 from sensors.dht_sensor import DHTSensor
 from sensors.soil_moisture import SoilMoistureSensor, moisture_percent
@@ -27,7 +25,6 @@ PUMP_RELAY_PIN = 32
 PUMP_RELAY_ACTIVE_LOW = True
 PUMP_ENABLED = True
 SOIL_WATERING_THRESHOLD_PERCENT = 80
-PUMP_PULSE_SECONDS = 1
 
 
 sensor = DHTSensor(pin_number=27)
@@ -35,6 +32,7 @@ soil_sensor = SoilMoistureSensor(pin_number=SOIL_MOISTURE_PIN)
 buzzer = StateChangeBuzzer(pin_number=BUZZER_PIN)
 
 pump_relay = None
+pump_is_on = False
 if PUMP_ENABLED:
     try:
         pump_relay = Relay(
@@ -135,18 +133,19 @@ while True:
         soil_raw = soil_sensor.read_raw()
         soil_percent = moisture_percent(soil_raw, SOIL_DRY_RAW, SOIL_WET_RAW)
 
-        if pump_relay is not None and soil_percent <= SOIL_WATERING_THRESHOLD_PERCENT:
-            print(
-                "Soil dry ({}%); pump pulse {} s".format(
-                    soil_percent,
-                    PUMP_PULSE_SECONDS,
-                )
-            )
-            try:
-                pump_relay.on()
-                sleep(PUMP_PULSE_SECONDS)
-            finally:
-                pump_relay.off()
+        if pump_relay is not None:
+            should_pump_run = soil_percent < SOIL_WATERING_THRESHOLD_PERCENT
+            if should_pump_run != pump_is_on:
+                if should_pump_run:
+                    pump_relay.on()
+                    print("Soil {}% < {}%; pump ON".format(
+                        soil_percent,
+                        SOIL_WATERING_THRESHOLD_PERCENT,
+                    ))
+                else:
+                    pump_relay.off()
+                    print("Soil {}%; pump OFF".format(soil_percent))
+                pump_is_on = should_pump_run
 
         temperature_ok = temperature < TEMP_THRESHOLD
         humidity_ok = humidity > HUM_THRESHOLD
@@ -174,6 +173,11 @@ while True:
         )
 
     except Exception as error:
+        if pump_relay is not None and pump_is_on:
+            try:
+                pump_relay.off()
+            finally:
+                pump_is_on = False
         print("Sensor error:", error)
         buzzer.notify_state(("ERROR",))
         display_message(

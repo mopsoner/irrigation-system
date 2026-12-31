@@ -47,16 +47,11 @@ fichier `.jpg` illisible. Le message `capture non JPEG` signifie que le pilote
 renvoie probablement des pixels RGB bruts et doit être configuré en JPEG. Les
 anciens fichiers déjà incorrects doivent être supprimés du dossier `/photos`.
 
-## Configuration Wi-Fi
+## Wi-Fi
 
-Dans `esp32/wifi_config.py`, laisser `WIFI_SSID = None` pour uniquement scanner
-les réseaux à proximité. Pour établir une connexion, renseigner le SSID et le
-mot de passe avant de lancer le déploiement :
-
-```python
-WIFI_SSID = "mon-reseau"
-WIFI_PASSWORD = "mon-mot-de-passe"
-```
+Le Wi-Fi est désactivé dans `main.py` afin de réduire la consommation et de
+laisser ADC2 disponible si nécessaire. Pour le réactiver, il faudra rétablir
+l'initialisation réseau et configurer `esp32/wifi_config.py`.
 
 ## Capteur d'humidité du sol HW-390
 

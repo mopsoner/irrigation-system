@@ -64,9 +64,9 @@ Connecter `AOUT` à GPIO 34, `VCC` à 3V3 et `GND` à GND. Le programme affiche
 le pourcentage d'humidité sur le LCD et la lecture ADC brute (0 à 4095) sur
 le port série. Alimenter le
 capteur en 3V3 pour garder sa sortie analogique dans la plage de l'ESP32.
-Les calibrations configurées sont `SOIL_DRY_RAW = 900` et `SOIL_WET_RAW = 3000`
-dans `esp32/main.py`, d'après les mesures fournies. Ajuster ces valeurs si les
-mesures prises dans ta terre sèche et humide sont différentes.
+Les calibrations configurées sont `SOIL_DRY_RAW = 3000` et `SOIL_WET_RAW = 900`
+dans `esp32/main.py`, d'après les mesures fournies. Ajuster ces valeurs avec
+les mesures prises dans ta terre sèche et humide.
 
 La [documentation HW-390 de Sinric Pro](https://github.com/sinricpro/help-docs/blob/master/pages/tutorials/custom-device-types/capacitive-soil-moisture-sensor/HW-390.md)
 recommande GPIO 34 (ADC1_CH6) pour ESP32 et indique un exemple de calibration

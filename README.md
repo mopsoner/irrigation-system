@@ -78,8 +78,8 @@ de commande 3,3 V provenant de l'ESP32 et que son entrée est active à l'état
 bas (`PUMP_RELAY_ACTIVE_LOW = True`).
 Le relais reste allumé tant que l'humidité du sol est inférieure à 80 % et
 s'éteint dès qu'elle atteint ou dépasse 80 %. En cas d'erreur de lecture des
-capteurs, le relais est également coupé. Au premier relevé valide après le
-démarrage, le programme envoie explicitement l'état ON ou OFF au relais. Le
+capteurs, le relais est également coupé. Au démarrage, le pilote commande le
+relais à OFF puis lit l'état de sortie GPIO pour initialiser son suivi. Le
 seuil et le niveau actif bas du relais sont configurables dans `esp32/main.py`.
 Le LCD affiche aussi l'état du relais (`P:ON`, `P:OFF` ou `P:ERR`) à côté de
 l'humidité du sol.

@@ -20,6 +20,7 @@ BUZZER_PIN = 12
 SOIL_MOISTURE_PIN = 34
 SOIL_DRY_RAW = 3000
 SOIL_WET_RAW = 900
+SAMPLE_INTERVAL_SECONDS = 30 * 60
 
 
 sensor = DHTSensor(pin_number=27)
@@ -140,4 +141,4 @@ while True:
             "Verifier capteurs"
         )
 
-    sleep(3)
+    sleep(SAMPLE_INTERVAL_SECONDS)

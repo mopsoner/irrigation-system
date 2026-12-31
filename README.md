@@ -83,7 +83,8 @@ capteurs, le relais est également coupé. Au démarrage, le pilote commande le
 relais à OFF puis lit l'état de sortie GPIO pour initialiser son suivi. Le
 seuil et le niveau actif bas du relais sont configurables dans `esp32/main.py`.
 Le LCD affiche aussi l'état du relais (`P:ON`, `P:OFF` ou `P:ERR`) à côté de
-l'humidité du sol.
+l'humidité du sol. La console indique `Pump: ON`, `Pump: OFF` ou `Pump: ERR`
+avec chaque relevé.
 
 Alimenter le module relais selon la tension inscrite sur sa carte. Alimenter
 la pompe avec une alimentation séparée de 3 à 4,5 V, capable de fournir son

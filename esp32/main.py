@@ -160,20 +160,21 @@ while True:
             status_humidity,
         ))
 
-        print(
-            "Temperature: {} C | Air humidity: {} % | Soil: {}% (ADC {}) | Status: {}".format(
-                temperature,
-                humidity,
-                soil_percent,
-                soil_raw,
-                status_temperature + " / " + status_humidity
-            )
-        )
-
         if pump_relay is None:
             pump_status = "ERR" if PUMP_ENABLED else "OFF"
         else:
             pump_status = "ON" if pump_is_on else "OFF"
+
+        print(
+            "Temperature: {} C | Air humidity: {} % | Soil: {}% (ADC {}) | Pump: {} | Status: {}".format(
+                temperature,
+                humidity,
+                soil_percent,
+                soil_raw,
+                pump_status,
+                status_temperature + " / " + status_humidity
+            )
+        )
 
         display_message(
             "T:{}C H:{}%".format(temperature, humidity),
@@ -184,9 +185,15 @@ while True:
         if pump_relay is not None and pump_is_on is not False:
             try:
                 pump_relay.off()
-            finally:
                 pump_is_on = False
-        print("Sensor error:", error)
+            except Exception as relay_error:
+                pump_is_on = None
+                print("Pump relay OFF error:", relay_error)
+        if pump_relay is None:
+            pump_status = "ERR" if PUMP_ENABLED else "OFF"
+        else:
+            pump_status = "ERR" if pump_is_on is None else "ON" if pump_is_on else "OFF"
+        print("Sensor error: {} | Pump: {}".format(error, pump_status))
         buzzer.notify_state(("ERROR",))
         display_message(
             "Erreur capteur",

@@ -1,12 +1,10 @@
 from time import sleep
 
 from sensors.dht_sensor import DHTSensor
-from sensors.motion_sensor import MotionSensor
 from sensors.joystick import Joystick
 from indicators.lcd1602 import LCD1602
 from indicators.buzzer import StateChangeBuzzer
 from connectivity.wifi import WiFi
-from cameras.ov2640 import OV2640Camera
 from wifi_config import WIFI_CONNECTION_TIMEOUT_MS, WIFI_PASSWORD, WIFI_SSID
 
 
@@ -18,16 +16,14 @@ HUM_THRESHOLD = 75
 # uniquement sur l'ESP32 classique et ne peuvent pas servir de SDA/SCL.
 LCD_SDA_PIN = 13
 LCD_SCL_PIN = 14
-MOTION_SENSOR_PIN = 35
 BUZZER_PIN = 12
-# HW-504 cable per le montage sans LED (GPIO 0 reste une broche de boot).
-JOYSTICK_X_PIN = 0
-JOYSTICK_Y_PIN = 2
-JOYSTICK_BUTTON_PIN = 15
+# HW-504 cable sur GPIO ADC1 libres, configuration sans OV2640.
+JOYSTICK_X_PIN = 32
+JOYSTICK_Y_PIN = 33
+JOYSTICK_BUTTON_PIN = 34
 
 
 sensor = DHTSensor(pin_number=27)
-motion_sensor = MotionSensor(pin_number=MOTION_SENSOR_PIN)
 buzzer = StateChangeBuzzer(pin_number=BUZZER_PIN)
 
 try:
@@ -35,23 +31,12 @@ try:
         x_pin=JOYSTICK_X_PIN,
         y_pin=JOYSTICK_Y_PIN,
         button_pin=JOYSTICK_BUTTON_PIN,
+        button_pullup=False,
     )
     print("Joystick HW-504 ready")
 except Exception as error:
     print("Joystick HW-504 error:", error)
     joystick = None
-
-
-def initialize_camera():
-    try:
-        camera = OV2640Camera()
-        print("OV2640 camera ready")
-        return camera
-    except Exception as error:
-        # Le controle des capteurs reste operationnel avec un firmware sans
-        # module camera ou lorsque l'OV2640 est debranche.
-        print("OV2640 camera error:", error)
-        return None
 
 
 def initialize_wifi():
@@ -88,7 +73,6 @@ def initialize_wifi():
 
 
 wifi = initialize_wifi()
-camera = initialize_camera()
 
 lcd = None
 
@@ -115,7 +99,6 @@ def display_message(first_line, second_line):
 
 print("================================")
 
-motion_was_detected = False
 display_message(
     "Irrigation",
     "Demarrage..."
@@ -132,8 +115,6 @@ while True:
 
         temperature = data["temperature"]
         humidity = data["humidity"]
-        motion_detected = motion_sensor.motion_detected()
-        photo_path = None
 
         joystick_state = None
         if joystick is not None:
@@ -152,17 +133,6 @@ while True:
                 print("Joystick read error:", error)
                 joystick_state = None
 
-        # Une detection correspond au front montant du PIR. Tant que sa sortie
-        # reste haute, une seule photo est donc prise.
-        if motion_detected and not motion_was_detected and camera is not None:
-            try:
-                photo_path = camera.capture()
-                print("Photo captured:", photo_path)
-            except Exception as error:
-                # Une erreur camera ne doit pas masquer les mesures DHT/PIR.
-                print("OV2640 capture error:", error)
-        motion_was_detected = motion_detected
-
         temperature_ok = temperature < TEMP_THRESHOLD
         humidity_ok = humidity > HUM_THRESHOLD
         status_temperature = "NORMAL" if temperature_ok else "HOT"
@@ -171,32 +141,23 @@ while True:
         buzzer.notify_state((
             status_temperature,
             status_humidity,
-            motion_detected,
         ))
 
         print(
-            "Temperature: {} C | Humidity: {} % | Motion: {} | Status: {}".format(
+            "Temperature: {} C | Humidity: {} % | Status: {}".format(
                 temperature,
                 humidity,
-                "DETECTED" if motion_detected else "NONE",
                 status_temperature + " / " + status_humidity
             )
         )
 
-        if photo_path:
-            display_message(
-                "Photo prise !",
-                photo_path.split("/")[-1],
+        display_message(
+            "T:{}C H:{}%".format(temperature, humidity),
+            "T:{} H:{}".format(
+                status_temperature[0],
+                status_humidity[0],
             )
-        else:
-            display_message(
-                "T:{}C H:{}%".format(temperature, humidity),
-                "T:{} H:{} M:{}".format(
-                    status_temperature[0],
-                    status_humidity[0],
-                    "OUI" if motion_detected else "NON",
-                )
-            )
+        )
 
     except Exception as error:
         print("Sensor error:", error)

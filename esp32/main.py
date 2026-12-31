@@ -2,6 +2,7 @@ from time import sleep
 
 from sensors.dht_sensor import DHTSensor
 from sensors.motion_sensor import MotionSensor
+from sensors.joystick import Joystick
 from indicators.leds import StatusLeds
 from indicators.lcd1602 import LCD1602
 from indicators.buzzer import StateChangeBuzzer
@@ -20,11 +21,25 @@ LCD_SDA_PIN = 13
 LCD_SCL_PIN = 14
 MOTION_SENSOR_PIN = 35
 BUZZER_PIN = 12
+JOYSTICK_X_PIN = 25
+JOYSTICK_Y_PIN = 33
+JOYSTICK_BUTTON_PIN = 32
 
 
 sensor = DHTSensor(pin_number=27)
 motion_sensor = MotionSensor(pin_number=MOTION_SENSOR_PIN)
 buzzer = StateChangeBuzzer(pin_number=BUZZER_PIN)
+
+try:
+    joystick = Joystick(
+        x_pin=JOYSTICK_X_PIN,
+        y_pin=JOYSTICK_Y_PIN,
+        button_pin=JOYSTICK_BUTTON_PIN,
+    )
+    print("Joystick HW-504 ready")
+except Exception as error:
+    print("Joystick HW-504 error:", error)
+    joystick = None
 
 
 def initialize_camera():
@@ -129,6 +144,23 @@ while True:
         motion_detected = motion_sensor.motion_detected()
         photo_path = None
 
+        joystick_state = None
+        if joystick is not None:
+            try:
+                joystick_state = joystick.read()
+                if joystick_state["x_direction"] or joystick_state["y_direction"] or joystick_state["pressed"]:
+                    print(
+                        "Joystick moved: X={} Y={} SW={}".format(
+                            joystick_state["x_direction"],
+                            joystick_state["y_direction"],
+                            "PRESSED" if joystick_state["pressed"] else "released",
+                        )
+                    )
+            except Exception as error:
+                # Un probleme de joystick ne doit pas arreter l'irrigation.
+                print("Joystick read error:", error)
+                joystick_state = None
+
         # Une detection correspond au front montant du PIR. Tant que sa sortie
         # reste haute, une seule photo est donc prise.
         if motion_detected and not motion_was_detected and camera is not None:
@@ -162,7 +194,18 @@ while True:
             )
         )
 
-        if photo_path:
+        if joystick_state and (
+            joystick_state["x_direction"]
+            or joystick_state["y_direction"]
+            or joystick_state["pressed"]
+        ):
+            x_label = { -1: "X-", 0: "X0", 1: "X+" }[joystick_state["x_direction"]]
+            y_label = { -1: "Y-", 0: "Y0", 1: "Y+" }[joystick_state["y_direction"]]
+            second_line = "{} {}".format(x_label, y_label)
+            if joystick_state["pressed"]:
+                second_line += " SEL"
+            display_message("Joystick bouge", second_line)
+        elif photo_path:
             display_message(
                 "Photo prise !",
                 photo_path.split("/")[-1],

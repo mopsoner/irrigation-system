@@ -1,3 +1,5 @@
+from time import ticks_diff, ticks_ms
+
 import network
 from sensors.dht_sensor import DHTSensor
 from sensors.soil_moisture import SoilMoistureSensor, moisture_percent
@@ -25,6 +27,7 @@ PUMP_RELAY_PIN = 32
 PUMP_RELAY_ACTIVE_LOW = False
 PUMP_ENABLED = True
 SOIL_WATERING_THRESHOLD_PERCENT = 80
+CONSOLE_INTERVAL_MS = 60 * 1000
 
 
 sensor = DHTSensor(pin_number=27)
@@ -126,7 +129,10 @@ print(" Threshold: {} C".format(TEMP_THRESHOLD))
 print("================================")
 
 
+last_console_log = None
+
 while True:
+    now_ticks = ticks_ms()
     try:
         data = sensor.read()
 
@@ -165,16 +171,21 @@ while True:
         else:
             pump_status = "ON" if pump_is_on else "OFF"
 
-        print(
-            "Temperature: {} C | Air humidity: {} % | Soil: {}% (ADC {}) | Pump: {} | Status: {}".format(
-                temperature,
-                humidity,
-                soil_percent,
-                soil_raw,
-                pump_status,
-                status_temperature + " / " + status_humidity
+        if (
+            last_console_log is None
+            or ticks_diff(now_ticks, last_console_log) >= CONSOLE_INTERVAL_MS
+        ):
+            print(
+                "Temperature: {} C | Air humidity: {} % | Soil: {}% (ADC {}) | Pump: {} | Status: {}".format(
+                    temperature,
+                    humidity,
+                    soil_percent,
+                    soil_raw,
+                    pump_status,
+                    status_temperature + " / " + status_humidity
+                )
             )
-        )
+            last_console_log = now_ticks
 
         display_message(
             "T:{}C H:{}%".format(temperature, humidity),
@@ -193,7 +204,12 @@ while True:
             pump_status = "ERR" if PUMP_ENABLED else "OFF"
         else:
             pump_status = "ERR" if pump_is_on is None else "ON" if pump_is_on else "OFF"
-        print("Sensor error: {} | Pump: {}".format(error, pump_status))
+        if (
+            last_console_log is None
+            or ticks_diff(now_ticks, last_console_log) >= CONSOLE_INTERVAL_MS
+        ):
+            print("Sensor error: {} | Pump: {}".format(error, pump_status))
+            last_console_log = now_ticks
         buzzer.notify_state(("ERROR",))
         display_message(
             "Erreur capteur",

@@ -1,5 +1,6 @@
 from time import sleep
 
+import network
 from sensors.dht_sensor import DHTSensor
 from sensors.soil_moisture import SoilMoistureSensor, moisture_percent
 from indicators.lcd1602 import LCD1602
@@ -20,6 +21,8 @@ BUZZER_PIN = 12
 SOIL_MOISTURE_PIN = 34
 SOIL_DRY_RAW = 3000
 SOIL_WET_RAW = 900
+SAMPLE_INTERVAL_SECONDS = 30 * 60
+WIFI_ENABLED = False
 
 
 sensor = DHTSensor(pin_number=27)
@@ -60,7 +63,14 @@ def initialize_wifi():
     return wifi
 
 
-wifi = initialize_wifi()
+if WIFI_ENABLED:
+    wifi = initialize_wifi()
+else:
+    try:
+        network.WLAN(network.STA_IF).active(False)
+        print("Wi-Fi disabled; set WIFI_ENABLED=True to enable it")
+    except Exception as error:
+        print("Wi-Fi disable error:", error)
 
 lcd = None
 
@@ -140,4 +150,4 @@ while True:
             "Verifier capteurs"
         )
 
-    sleep(3)
+    sleep(SAMPLE_INTERVAL_SECONDS)

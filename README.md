@@ -47,16 +47,11 @@ fichier `.jpg` illisible. Le message `capture non JPEG` signifie que le pilote
 renvoie probablement des pixels RGB bruts et doit être configuré en JPEG. Les
 anciens fichiers déjà incorrects doivent être supprimés du dossier `/photos`.
 
-## Configuration Wi-Fi
+## Wi-Fi
 
-Dans `esp32/wifi_config.py`, laisser `WIFI_SSID = None` pour uniquement scanner
-les réseaux à proximité. Pour établir une connexion, renseigner le SSID et le
-mot de passe avant de lancer le déploiement :
-
-```python
-WIFI_SSID = "mon-reseau"
-WIFI_PASSWORD = "mon-mot-de-passe"
-```
+Le Wi-Fi ne démarre pas par défaut. Pour réactiver le scan et la connexion,
+mettre `WIFI_ENABLED = True` dans `esp32/main.py` et configurer
+`esp32/wifi_config.py`.
 
 ## Capteur d'humidité du sol HW-390
 
@@ -67,6 +62,7 @@ capteur en 3V3 pour garder sa sortie analogique dans la plage de l'ESP32.
 Les calibrations configurées sont `SOIL_DRY_RAW = 3000` et `SOIL_WET_RAW = 900`
 dans `esp32/main.py`, d'après les mesures fournies. Ajuster ces valeurs avec
 les mesures prises dans ta terre sèche et humide.
+Le programme effectue et affiche un relevé toutes les 30 minutes.
 
 La [documentation HW-390 de Sinric Pro](https://github.com/sinricpro/help-docs/blob/master/pages/tutorials/custom-device-types/capacitive-soil-moisture-sensor/HW-390.md)
 recommande GPIO 34 (ADC1_CH6) pour ESP32 et indique un exemple de calibration

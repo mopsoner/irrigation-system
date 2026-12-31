@@ -43,10 +43,10 @@ soil_module = importlib.import_module("sensors.soil_moisture")
 
 
 class SoilMoistureSensorTests(unittest.TestCase):
-    def test_uses_gpio_32_and_12_bit_adc(self):
+    def test_uses_gpio_34_and_12_bit_adc(self):
         sensor = soil_module.SoilMoistureSensor()
 
-        self.assertEqual(sensor.adc.pin.number, 32)
+        self.assertEqual(sensor.adc.pin.number, 34)
         self.assertEqual(sensor.adc.attenuation, FakeADC.ATTN_11DB)
         self.assertEqual(sensor.adc.bit_width, FakeADC.WIDTH_12BIT)
 

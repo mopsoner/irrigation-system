@@ -27,8 +27,8 @@ Le script copie les répertoires `actuators`, `cameras`, `connectivity`,
 ## Caméra OV2640
 
 Le pilote OV2640 est conservé dans le dépôt, mais `main.py` ne l'initialise
-pas actuellement : le détecteur PIR a été retiré et le capteur de sol utilise
-GPIO 32, qui peut être réservé par le brochage de caméra. Pour réactiver la
+pas actuellement : le détecteur PIR a été retiré et le mode capteur de sol
+utilise GPIO 34. Pour réactiver la
 caméra, il faut d'abord revoir le câblage du capteur et son déclenchement.
 Le firmware doit inclure le module MicroPython
 `camera` configuré pour le brochage de la carte. Le pilote accepte l'API
@@ -60,8 +60,13 @@ WIFI_PASSWORD = "mon-mot-de-passe"
 
 ## Capteur d'humidité du sol HW-390
 
-Connecter `AOUT` à GPIO 32, `VCC` à 3V3 et `GND` à GND. Le programme affiche
+Connecter `AOUT` à GPIO 34, `VCC` à 3V3 et `GND` à GND. Le programme affiche
 la lecture brute ADC (0 à 4095) sur le LCD et le port série. Alimenter le
 capteur en 3V3 pour garder sa sortie analogique dans la plage de l'ESP32.
 Les valeurs sèche et humide dépendent du capteur et du sol : relever ces deux
 valeurs avant de définir un seuil d'arrosage automatique.
+
+La [documentation HW-390 de Sinric Pro](https://github.com/sinricpro/help-docs/blob/master/pages/tutorials/custom-device-types/capacitive-soil-moisture-sensor/HW-390.md)
+recommande GPIO 34 (ADC1_CH6) pour ESP32 et indique un exemple de calibration
+`DRY=720`, `WET=560` avec une lecture ADC 10 bits. Ces valeurs d'exemple ne
+s'appliquent pas directement à la lecture MicroPython 12 bits du projet.

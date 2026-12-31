@@ -71,9 +71,10 @@ s'appliquent pas directement à la lecture MicroPython 12 bits du projet.
 
 ## Pompe et module relais
 
-Le relais est prévu sur GPIO 32. La commande automatique est désactivée par
-défaut (`PUMP_ENABLED = False`) jusqu'à vérification du module physique et de
-son entrée 3,3 V. Après vérification, `PUMP_ENABLED` peut être passé à `True`.
+Le relais est prévu sur GPIO 32. La commande automatique est activée
+(`PUMP_ENABLED = True`). Vérifier que le module relais 5 V accepte un signal
+de commande 3,3 V provenant de l'ESP32 et que son entrée est active à l'état
+bas (`PUMP_RELAY_ACTIVE_LOW = True`).
 Le code utilise une impulsion réglable d'une seconde lorsque le sol est à 30 %
 ou moins, au plus une fois par relevé de 30 minutes. Le seuil, la durée et le
 niveau actif bas du relais sont configurables dans `esp32/main.py`.

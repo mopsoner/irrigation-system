@@ -1,7 +1,7 @@
 from time import sleep
 
 from sensors.dht_sensor import DHTSensor
-from sensors.soil_moisture import SoilMoistureSensor
+from sensors.soil_moisture import SoilMoistureSensor, moisture_percent
 from indicators.lcd1602 import LCD1602
 from indicators.buzzer import StateChangeBuzzer
 from connectivity.wifi import WiFi
@@ -18,6 +18,8 @@ LCD_SDA_PIN = 13
 LCD_SCL_PIN = 14
 BUZZER_PIN = 12
 SOIL_MOISTURE_PIN = 34
+SOIL_DRY_RAW = 900
+SOIL_WET_RAW = 3000
 
 
 sensor = DHTSensor(pin_number=27)
@@ -103,6 +105,7 @@ while True:
         humidity = data["humidity"]
 
         soil_raw = soil_sensor.read_raw()
+        soil_percent = moisture_percent(soil_raw, SOIL_DRY_RAW, SOIL_WET_RAW)
 
         temperature_ok = temperature < TEMP_THRESHOLD
         humidity_ok = humidity > HUM_THRESHOLD
@@ -115,9 +118,10 @@ while True:
         ))
 
         print(
-            "Temperature: {} C | Air humidity: {} % | Soil ADC: {} | Status: {}".format(
+            "Temperature: {} C | Air humidity: {} % | Soil: {}% (ADC {}) | Status: {}".format(
                 temperature,
                 humidity,
+                soil_percent,
                 soil_raw,
                 status_temperature + " / " + status_humidity
             )
@@ -125,7 +129,7 @@ while True:
 
         display_message(
             "T:{}C H:{}%".format(temperature, humidity),
-            "Soil ADC: {}".format(soil_raw),
+            "Sol: {}%".format(soil_percent),
         )
 
     except Exception as error:

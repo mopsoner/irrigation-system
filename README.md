@@ -73,9 +73,10 @@ s'appliquent pas directement à la lecture MicroPython 12 bits du projet.
 ## Pompe et module relais
 
 Le relais est prévu sur GPIO 32. La commande automatique est activée
-(`PUMP_ENABLED = True`). Vérifier que le module relais 5 V accepte un signal
-de commande 3,3 V provenant de l'ESP32 et que son entrée est active à l'état
-bas (`PUMP_RELAY_ACTIVE_LOW = True`).
+(`PUMP_ENABLED = True`). Le module est configuré en déclenchement actif à
+l'état haut (`PUMP_RELAY_ACTIVE_LOW = False`) : GPIO haut = relais ON, GPIO bas
+= relais OFF. Vérifier que le module relais 5 V accepte un signal de commande
+3,3 V provenant de l'ESP32.
 Le relais reste allumé tant que l'humidité du sol est inférieure à 80 % et
 s'éteint dès qu'elle atteint ou dépasse 80 %. En cas d'erreur de lecture des
 capteurs, le relais est également coupé. Au démarrage, le pilote commande le

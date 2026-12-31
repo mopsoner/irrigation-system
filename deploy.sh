@@ -29,3 +29,6 @@ mpremote connect "${PORT}" fs cp esp32/main.py :main.py
 
 echo "Deploiement termine. Redemarrage de l'ESP32..."
 mpremote connect "${PORT}" reset
+
+echo "Affichage des retours serie de l'ESP32. Ctrl-X pour quitter le REPL."
+mpremote connect "${PORT}" repl

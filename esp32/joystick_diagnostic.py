@@ -5,11 +5,11 @@ from time import sleep
 from sensors.joystick import Joystick
 
 
-# Valeurs de l'exemple Freenove pour les axes. Choisir un GPIO libre pour SW.
-# GPIO14 est le SW dans l'exemple, mais le projet l'utilise déjà pour le SCL
-# du LCD. Ne pas le conserver si le LCD reste branché.
-JOYSTICK_X_PIN = 36
-JOYSTICK_Y_PIN = 39
+# Broches demandees pour le montage HW-504.
+# Attention: GPIO25 est ADC2 sur ESP32 classique et peut entrer en conflit
+# avec le Wi-Fi. GPIO25 et GPIO32 peuvent aussi etre utilises par l'OV2640.
+JOYSTICK_X_PIN = 25
+JOYSTICK_Y_PIN = 33
 JOYSTICK_BUTTON_PIN = 32
 
 joystick = Joystick(

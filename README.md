@@ -81,6 +81,8 @@ s'éteint dès qu'elle atteint ou dépasse 80 %. En cas d'erreur de lecture des
 capteurs, le relais est également coupé. Au premier relevé valide après le
 démarrage, le programme envoie explicitement l'état ON ou OFF au relais. Le
 seuil et le niveau actif bas du relais sont configurables dans `esp32/main.py`.
+Le LCD affiche aussi l'état du relais (`P:ON`, `P:OFF` ou `P:ERR`) à côté de
+l'humidité du sol.
 
 Alimenter le module relais selon la tension inscrite sur sa carte. Alimenter
 la pompe avec une alimentation séparée de 3 à 4,5 V, capable de fournir son

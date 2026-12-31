@@ -168,9 +168,14 @@ while True:
             )
         )
 
+        if pump_relay is None:
+            pump_status = "ERR" if PUMP_ENABLED else "OFF"
+        else:
+            pump_status = "ON" if pump_is_on else "OFF"
+
         display_message(
             "T:{}C H:{}%".format(temperature, humidity),
-            "Sol: {}%".format(soil_percent),
+            "Sol:{}% P:{}".format(soil_percent, pump_status),
         )
 
     except Exception as error:

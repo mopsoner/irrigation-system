@@ -20,9 +20,10 @@ LCD_SDA_PIN = 13
 LCD_SCL_PIN = 14
 MOTION_SENSOR_PIN = 35
 BUZZER_PIN = 12
-JOYSTICK_X_PIN = 25
-JOYSTICK_Y_PIN = 33
-JOYSTICK_BUTTON_PIN = 32
+# HW-504 cable per le montage sans LED (GPIO 0 reste une broche de boot).
+JOYSTICK_X_PIN = 0
+JOYSTICK_Y_PIN = 2
+JOYSTICK_BUTTON_PIN = 15
 
 
 sensor = DHTSensor(pin_number=27)

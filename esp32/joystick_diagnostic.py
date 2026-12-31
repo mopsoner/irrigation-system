@@ -5,12 +5,11 @@ from time import sleep
 from sensors.joystick import Joystick
 
 
-# Broches demandees pour le montage HW-504.
-# Attention: GPIO25 est ADC2 sur ESP32 classique et peut entrer en conflit
-# avec le Wi-Fi. GPIO25 et GPIO32 peuvent aussi etre utilises par l'OV2640.
-JOYSTICK_X_PIN = 25
-JOYSTICK_Y_PIN = 33
-JOYSTICK_BUTTON_PIN = 32
+# Broches demandees pour le montage HW-504 sans LED.
+# GPIO0 est une broche de boot et peut etre utilisee par l'horloge OV2640.
+JOYSTICK_X_PIN = 0
+JOYSTICK_Y_PIN = 2
+JOYSTICK_BUTTON_PIN = 15
 
 joystick = Joystick(
     x_pin=JOYSTICK_X_PIN,

@@ -71,7 +71,7 @@ s'appliquent pas directement à la lecture MicroPython 12 bits du projet.
 
 ## Pompe et module relais
 
-Le relais est prévu sur GPIO 26. La commande automatique est désactivée par
+Le relais est prévu sur GPIO 32. La commande automatique est désactivée par
 défaut (`PUMP_ENABLED = False`) jusqu'à vérification du module physique et de
 son entrée 3,3 V. Après vérification, `PUMP_ENABLED` peut être passé à `True`.
 Le code utilise une impulsion réglable d'une seconde lorsque le sol est à 30 %

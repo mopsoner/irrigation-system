@@ -68,3 +68,19 @@ La [documentation HW-390 de Sinric Pro](https://github.com/sinricpro/help-docs/b
 recommande GPIO 34 (ADC1_CH6) pour ESP32 et indique un exemple de calibration
 `DRY=720`, `WET=560` avec une lecture ADC 10 bits. Ces valeurs d'exemple ne
 s'appliquent pas directement à la lecture MicroPython 12 bits du projet.
+
+## Pompe et module relais
+
+Le relais est prévu sur GPIO 26. La commande automatique est désactivée par
+défaut (`PUMP_ENABLED = False`) jusqu'à vérification du module physique et de
+son entrée 3,3 V. Après vérification, `PUMP_ENABLED` peut être passé à `True`.
+Le code utilise une impulsion réglable d'une seconde lorsque le sol est à 30 %
+ou moins, au plus une fois par relevé de 30 minutes. Le seuil, la durée et le
+niveau actif bas du relais sont configurables dans `esp32/main.py`.
+
+Alimenter le module relais selon la tension inscrite sur sa carte. Alimenter
+la pompe avec une alimentation séparée de 3 à 4,5 V, capable de fournir son
+courant de démarrage. Côté contacts, câbler l'alimentation de la pompe via
+COM et NO pour qu'elle reste arrêtée au repos. Ne pas alimenter la pompe
+depuis une broche ou le rail 3,3 V de l'ESP32. Le JQC-3FF-S-Z seul ne doit pas
+être piloté directement par un GPIO.

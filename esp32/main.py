@@ -194,18 +194,7 @@ while True:
             )
         )
 
-        if joystick_state and (
-            joystick_state["x_direction"]
-            or joystick_state["y_direction"]
-            or joystick_state["pressed"]
-        ):
-            x_label = { -1: "X-", 0: "X0", 1: "X+" }[joystick_state["x_direction"]]
-            y_label = { -1: "Y-", 0: "Y0", 1: "Y+" }[joystick_state["y_direction"]]
-            second_line = "{} {}".format(x_label, y_label)
-            if joystick_state["pressed"]:
-                second_line += " SEL"
-            display_message("Joystick bouge", second_line)
-        elif photo_path:
+        if photo_path:
             display_message(
                 "Photo prise !",
                 photo_path.split("/")[-1],

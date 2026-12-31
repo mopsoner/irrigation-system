@@ -27,9 +27,10 @@ Le script copie les répertoires `actuators`, `cameras`, `connectivity`,
 ## Caméra OV2640
 
 Le pilote OV2640 est conservé dans le dépôt, mais `main.py` ne l'initialise
-pas actuellement : le détecteur PIR a été retiré et le mode joystick utilise
-des broches réservées à la caméra. Pour réactiver la caméra, il faut d'abord
-revoir le câblage du joystick. Le firmware doit inclure le module MicroPython
+pas actuellement : le détecteur PIR a été retiré et le capteur de sol utilise
+GPIO 32, qui peut être réservé par le brochage de caméra. Pour réactiver la
+caméra, il faut d'abord revoir le câblage du capteur et son déclenchement.
+Le firmware doit inclure le module MicroPython
 `camera` configuré pour le brochage de la carte. Le pilote accepte l'API
 fonctionnelle `camera.init()` / `camera.capture()` et l'API objet
 `camera.Camera()` avec `capture()` ou `snapshot()`.
@@ -57,11 +58,10 @@ WIFI_SSID = "mon-reseau"
 WIFI_PASSWORD = "mon-mot-de-passe"
 ```
 
-## Joystick HW-504 sans caméra
+## Capteur d'humidité du sol HW-390
 
-Pour utiliser le joystick avec le brochage actuel, connecter `VRx` à GPIO 32,
-`VRy` à GPIO 33, `SW` à GPIO 34, `VCC` à 3V3 et `GND` à GND. GPIO 34 n'a pas
-de résistance de tirage interne : ajouter une résistance de 10 kOhm entre
-`SW` et 3V3. La caméra OV2640 est désactivée dans `esp32/main.py` pour libérer
-ses broches potentielles. Le diagnostic peut être lancé avec
-`mpremote run esp32/joystick_diagnostic.py`.
+Connecter `AOUT` à GPIO 32, `VCC` à 3V3 et `GND` à GND. Le programme affiche
+la lecture brute ADC (0 à 4095) sur le LCD et le port série. Alimenter le
+capteur en 3V3 pour garder sa sortie analogique dans la plage de l'ESP32.
+Les valeurs sèche et humide dépendent du capteur et du sol : relever ces deux
+valeurs avant de définir un seuil d'arrosage automatique.

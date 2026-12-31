@@ -1,7 +1,7 @@
 from time import sleep
 
 from sensors.dht_sensor import DHTSensor
-from sensors.joystick import Joystick
+from sensors.soil_moisture import SoilMoistureSensor
 from indicators.lcd1602 import LCD1602
 from indicators.buzzer import StateChangeBuzzer
 from connectivity.wifi import WiFi
@@ -17,26 +17,12 @@ HUM_THRESHOLD = 75
 LCD_SDA_PIN = 13
 LCD_SCL_PIN = 14
 BUZZER_PIN = 12
-# HW-504 cable sur GPIO ADC1 libres, configuration sans OV2640.
-JOYSTICK_X_PIN = 32
-JOYSTICK_Y_PIN = 33
-JOYSTICK_BUTTON_PIN = 34
+SOIL_MOISTURE_PIN = 32
 
 
 sensor = DHTSensor(pin_number=27)
+soil_sensor = SoilMoistureSensor(pin_number=SOIL_MOISTURE_PIN)
 buzzer = StateChangeBuzzer(pin_number=BUZZER_PIN)
-
-try:
-    joystick = Joystick(
-        x_pin=JOYSTICK_X_PIN,
-        y_pin=JOYSTICK_Y_PIN,
-        button_pin=JOYSTICK_BUTTON_PIN,
-        button_pullup=False,
-    )
-    print("Joystick HW-504 ready")
-except Exception as error:
-    print("Joystick HW-504 error:", error)
-    joystick = None
 
 
 def initialize_wifi():
@@ -116,22 +102,7 @@ while True:
         temperature = data["temperature"]
         humidity = data["humidity"]
 
-        joystick_state = None
-        if joystick is not None:
-            try:
-                joystick_state = joystick.read()
-                if joystick_state["x_direction"] or joystick_state["y_direction"] or joystick_state["pressed"]:
-                    print(
-                        "Joystick moved: X={} Y={} SW={}".format(
-                            joystick_state["x_direction"],
-                            joystick_state["y_direction"],
-                            "PRESSED" if joystick_state["pressed"] else "released",
-                        )
-                    )
-            except Exception as error:
-                # Un probleme de joystick ne doit pas arreter l'irrigation.
-                print("Joystick read error:", error)
-                joystick_state = None
+        soil_raw = soil_sensor.read_raw()
 
         temperature_ok = temperature < TEMP_THRESHOLD
         humidity_ok = humidity > HUM_THRESHOLD
@@ -144,19 +115,17 @@ while True:
         ))
 
         print(
-            "Temperature: {} C | Humidity: {} % | Status: {}".format(
+            "Temperature: {} C | Air humidity: {} % | Soil ADC: {} | Status: {}".format(
                 temperature,
                 humidity,
+                soil_raw,
                 status_temperature + " / " + status_humidity
             )
         )
 
         display_message(
             "T:{}C H:{}%".format(temperature, humidity),
-            "T:{} H:{}".format(
-                status_temperature[0],
-                status_humidity[0],
-            )
+            "Soil ADC: {}".format(soil_raw),
         )
 
     except Exception as error:

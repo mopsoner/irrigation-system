@@ -56,6 +56,19 @@ class SoilMoistureSensorTests(unittest.TestCase):
 
         self.assertEqual(sensor.read_raw(), 3170)
 
+    def test_calculates_calibrated_percentage(self):
+        self.assertEqual(soil_module.moisture_percent(900, 900, 3000), 0)
+        self.assertEqual(soil_module.moisture_percent(1950, 900, 3000), 50)
+        self.assertEqual(soil_module.moisture_percent(3000, 900, 3000), 100)
+
+    def test_clamps_percentage_outside_calibration(self):
+        self.assertEqual(soil_module.moisture_percent(500, 900, 3000), 0)
+        self.assertEqual(soil_module.moisture_percent(3500, 900, 3000), 100)
+
+    def test_rejects_equal_calibration_values(self):
+        with self.assertRaises(ValueError):
+            soil_module.moisture_percent(1000, 1000, 1000)
+
 
 if __name__ == "__main__":
     unittest.main()

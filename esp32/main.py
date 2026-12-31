@@ -3,7 +3,6 @@ from time import sleep
 from sensors.dht_sensor import DHTSensor
 from sensors.motion_sensor import MotionSensor
 from sensors.joystick import Joystick
-from indicators.leds import StatusLeds
 from indicators.lcd1602 import LCD1602
 from indicators.buzzer import StateChangeBuzzer
 from connectivity.wifi import WiFi
@@ -21,9 +20,10 @@ LCD_SDA_PIN = 13
 LCD_SCL_PIN = 14
 MOTION_SENSOR_PIN = 35
 BUZZER_PIN = 12
-JOYSTICK_X_PIN = 25
-JOYSTICK_Y_PIN = 33
-JOYSTICK_BUTTON_PIN = 32
+# HW-504 cable per le montage sans LED (GPIO 0 reste une broche de boot).
+JOYSTICK_X_PIN = 0
+JOYSTICK_Y_PIN = 2
+JOYSTICK_BUTTON_PIN = 15
 
 
 sensor = DHTSensor(pin_number=27)
@@ -89,15 +89,6 @@ def initialize_wifi():
 
 wifi = initialize_wifi()
 camera = initialize_camera()
-
-leds = StatusLeds(
-    green_pin=15,
-    yellow_pin=2,
-    red_pin=4
-)
-
-# Keep a visible indicator on while the first sensor measurement is pending.
-leds.yellow_on()
 
 lcd = None
 
@@ -172,12 +163,10 @@ while True:
                 print("OV2640 capture error:", error)
         motion_was_detected = motion_detected
 
-        status_temperature, status_humidity = leds.update(
-            temperature,
-            humidity,
-            TEMP_THRESHOLD,
-            HUM_THRESHOLD
-        )
+        temperature_ok = temperature < TEMP_THRESHOLD
+        humidity_ok = humidity > HUM_THRESHOLD
+        status_temperature = "NORMAL" if temperature_ok else "HOT"
+        status_humidity = "NORMAL" if humidity_ok else "DRY"
 
         buzzer.notify_state((
             status_temperature,
@@ -211,8 +200,6 @@ while True:
 
     except Exception as error:
         print("Sensor error:", error)
-        # A sensor failure must be visible instead of leaving every LED off.
-        leds.red_on()
         buzzer.notify_state(("ERROR",))
         display_message(
             "Erreur capteur",

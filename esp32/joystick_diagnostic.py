@@ -5,16 +5,18 @@ from time import sleep
 from sensors.joystick import Joystick
 
 
-# Broches demandees pour le montage HW-504 sans LED.
-# GPIO0 est une broche de boot et peut etre utilisee par l'horloge OV2640.
-JOYSTICK_X_PIN = 0
-JOYSTICK_Y_PIN = 2
-JOYSTICK_BUTTON_PIN = 15
+# Broches du HW-504 pour le test sans OV2640.
+# GPIO34 n'a pas de pull-up interne: ajouter une resistance externe de 10 kOhm
+# entre SW et 3V3. Le programme principal desactive aussi la camera.
+JOYSTICK_X_PIN = 32
+JOYSTICK_Y_PIN = 33
+JOYSTICK_BUTTON_PIN = 34
 
 joystick = Joystick(
     x_pin=JOYSTICK_X_PIN,
     y_pin=JOYSTICK_Y_PIN,
     button_pin=JOYSTICK_BUTTON_PIN,
+    button_pullup=False,
 )
 
 print("Test joystick HW-504. Ctrl-C pour quitter.")

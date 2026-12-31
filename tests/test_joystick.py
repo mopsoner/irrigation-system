@@ -73,6 +73,15 @@ class JoystickTests(unittest.TestCase):
         self.assertEqual((state["x_direction"], state["y_direction"]), (-1, 1))
         self.assertTrue(state["pressed"])
 
+    def test_supports_button_without_internal_pull_up(self):
+        joystick = joystick_module.Joystick(
+            32, 33, 34, button_pullup=False
+        )
+
+        self.assertEqual(joystick.button.number, 34)
+        self.assertEqual(joystick.button.mode, FakePin.IN)
+        self.assertIsNone(joystick.button.pull)
+
 
 if __name__ == "__main__":
     unittest.main()

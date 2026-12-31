@@ -61,3 +61,12 @@ mot de passe avant de lancer le déploiement :
 WIFI_SSID = "mon-reseau"
 WIFI_PASSWORD = "mon-mot-de-passe"
 ```
+
+## Joystick HW-504 sans caméra
+
+Pour utiliser le joystick avec le brochage actuel, connecter `VRx` à GPIO 32,
+`VRy` à GPIO 33, `SW` à GPIO 34, `VCC` à 3V3 et `GND` à GND. GPIO 34 n'a pas
+de résistance de tirage interne : ajouter une résistance de 10 kOhm entre
+`SW` et 3V3. La caméra OV2640 est désactivée dans `esp32/main.py` pour libérer
+ses broches potentielles. Le diagnostic peut être lancé avec
+`mpremote run esp32/joystick_diagnostic.py`.

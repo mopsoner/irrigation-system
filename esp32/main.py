@@ -20,10 +20,11 @@ LCD_SDA_PIN = 13
 LCD_SCL_PIN = 14
 MOTION_SENSOR_PIN = 35
 BUZZER_PIN = 12
-# HW-504 cable per le montage sans LED (GPIO 0 reste une broche de boot).
-JOYSTICK_X_PIN = 0
-JOYSTICK_Y_PIN = 2
-JOYSTICK_BUTTON_PIN = 15
+# HW-504 cable sur GPIO ADC1 libres, configuration sans OV2640.
+JOYSTICK_X_PIN = 32
+JOYSTICK_Y_PIN = 33
+JOYSTICK_BUTTON_PIN = 34
+CAMERA_ENABLED = False
 
 
 sensor = DHTSensor(pin_number=27)
@@ -35,6 +36,7 @@ try:
         x_pin=JOYSTICK_X_PIN,
         y_pin=JOYSTICK_Y_PIN,
         button_pin=JOYSTICK_BUTTON_PIN,
+        button_pullup=False,
     )
     print("Joystick HW-504 ready")
 except Exception as error:
@@ -88,7 +90,9 @@ def initialize_wifi():
 
 
 wifi = initialize_wifi()
-camera = initialize_camera()
+camera = initialize_camera() if CAMERA_ENABLED else None
+if not CAMERA_ENABLED:
+    print("OV2640 disabled for joystick GPIO mapping")
 
 lcd = None
 

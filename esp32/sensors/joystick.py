@@ -10,10 +10,14 @@ class Joystick:
     câblage. Les axes doivent utiliser des entrées ADC1 sur ESP32 classique.
     """
 
-    def __init__(self, x_pin, y_pin, button_pin, deadzone=1200):
+    def __init__(self, x_pin, y_pin, button_pin, deadzone=1200, button_pullup=True):
         self.x = ADC(Pin(x_pin))
         self.y = ADC(Pin(y_pin))
-        self.button = Pin(button_pin, Pin.IN, Pin.PULL_UP)
+        if button_pullup:
+            self.button = Pin(button_pin, Pin.IN, Pin.PULL_UP)
+        else:
+            # GPIO34-39 are input-only and have no internal pull resistors.
+            self.button = Pin(button_pin, Pin.IN)
         self.deadzone = deadzone
 
         # Le joystick Freenove donne une lecture 12 bits de 0 à 4095.

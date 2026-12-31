@@ -62,8 +62,8 @@ capteur en 3V3 pour garder sa sortie analogique dans la plage de l'ESP32.
 Les calibrations configurées sont `SOIL_DRY_RAW = 3000` et `SOIL_WET_RAW = 900`
 dans `esp32/main.py`, d'après les mesures fournies. Ajuster ces valeurs avec
 les mesures prises dans ta terre sèche et humide.
-Le programme effectue et affiche un relevé toutes les minutes pendant le test
-de la pompe.
+Le programme lit et affiche les capteurs en continu pendant le test de la
+pompe.
 
 La [documentation HW-390 de Sinric Pro](https://github.com/sinricpro/help-docs/blob/master/pages/tutorials/custom-device-types/capacitive-soil-moisture-sensor/HW-390.md)
 recommande GPIO 34 (ADC1_CH6) pour ESP32 et indique un exemple de calibration
@@ -77,8 +77,8 @@ Le relais est prévu sur GPIO 32. La commande automatique est activée
 de commande 3,3 V provenant de l'ESP32 et que son entrée est active à l'état
 bas (`PUMP_RELAY_ACTIVE_LOW = True`).
 Le code utilise une impulsion réglable d'une seconde lorsque l'humidité du sol
-est inférieure à 80 %, au plus une fois par relevé d'une minute pendant le
-test. Le seuil, la durée et le
+est inférieure à 80 %, le relais est activé pendant une seconde à chaque
+relevé. Le seuil, la durée et le
 niveau actif bas du relais sont configurables dans `esp32/main.py`.
 
 Alimenter le module relais selon la tension inscrite sur sa carte. Alimenter

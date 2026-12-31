@@ -22,7 +22,6 @@ BUZZER_PIN = 12
 SOIL_MOISTURE_PIN = 34
 SOIL_DRY_RAW = 3000
 SOIL_WET_RAW = 900
-SAMPLE_INTERVAL_SECONDS = 60
 WIFI_ENABLED = False
 PUMP_RELAY_PIN = 32
 PUMP_RELAY_ACTIVE_LOW = True
@@ -181,5 +180,3 @@ while True:
             "Erreur capteur",
             "Verifier capteurs"
         )
-
-    sleep(SAMPLE_INTERVAL_SECONDS)

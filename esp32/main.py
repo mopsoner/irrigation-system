@@ -5,6 +5,7 @@ from sensors.dht_sensor import DHTSensor
 from sensors.soil_moisture import SoilMoistureSensor, moisture_percent
 from indicators.lcd1602 import LCD1602
 from indicators.buzzer import StateChangeBuzzer
+from actuators.relay import Relay
 from connectivity.wifi import WiFi
 from wifi_config import WIFI_CONNECTION_TIMEOUT_MS, WIFI_PASSWORD, WIFI_SSID
 
@@ -23,11 +24,29 @@ SOIL_DRY_RAW = 3000
 SOIL_WET_RAW = 900
 SAMPLE_INTERVAL_SECONDS = 30 * 60
 WIFI_ENABLED = False
+PUMP_RELAY_PIN = 32
+PUMP_RELAY_ACTIVE_LOW = True
+PUMP_ENABLED = False
+SOIL_WATERING_THRESHOLD_PERCENT = 30
+PUMP_PULSE_SECONDS = 1
 
 
 sensor = DHTSensor(pin_number=27)
 soil_sensor = SoilMoistureSensor(pin_number=SOIL_MOISTURE_PIN)
 buzzer = StateChangeBuzzer(pin_number=BUZZER_PIN)
+
+pump_relay = None
+if PUMP_ENABLED:
+    try:
+        pump_relay = Relay(
+            pin_number=PUMP_RELAY_PIN,
+            active_low=PUMP_RELAY_ACTIVE_LOW,
+        )
+        print("Pump relay ready")
+    except Exception as error:
+        print("Pump relay error:", error)
+else:
+    print("Pump disabled; verify relay module before enabling")
 
 
 def initialize_wifi():
@@ -116,6 +135,19 @@ while True:
 
         soil_raw = soil_sensor.read_raw()
         soil_percent = moisture_percent(soil_raw, SOIL_DRY_RAW, SOIL_WET_RAW)
+
+        if pump_relay is not None and soil_percent <= SOIL_WATERING_THRESHOLD_PERCENT:
+            print(
+                "Soil dry ({}%); pump pulse {} s".format(
+                    soil_percent,
+                    PUMP_PULSE_SECONDS,
+                )
+            )
+            try:
+                pump_relay.on()
+                sleep(PUMP_PULSE_SECONDS)
+            finally:
+                pump_relay.off()
 
         temperature_ok = temperature < TEMP_THRESHOLD
         humidity_ok = humidity > HUM_THRESHOLD
